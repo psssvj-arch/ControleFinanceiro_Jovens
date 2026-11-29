@@ -1,0 +1,47 @@
+@page
+@model MoneyTeen.Web.Pages.RelatoriosModel
+
+<link rel="stylesheet" href="~/css/style.css" />
+
+<header>
+    <h1>MoneyTeen</h1>
+    <p>Controle suas finanças de forma simples.</p>
+</header>
+
+<nav>
+    <a href="/">Início</a>
+    <a href="/Transacoes">Transações</a>
+    <a href="/Metas">Metas</a>
+    <a href="/Relatorios">Relatórios</a>
+</nav>
+
+<div class="transacoes-container">
+
+    <h1>Relatórios financeiros</h1>
+    <p class="subtitulo">Acompanhe sua situação financeira.</p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total de receitas</h3>
+            <p>R$ @Model.Receitas.ToString("N2")</p>
+        </div>
+
+        <div class="card">
+            <h3>Total de despesas</h3>
+            <p>R$ @Model.Despesas.ToString("N2")</p>
+        </div>
+
+        <div class="card">
+            <h3>Saldo atual</h3>
+            <p>R$ @Model.Saldo.ToString("N2")</p>
+        </div>
+
+        <div class="card">
+            <h3>Transações realizadas</h3>
+            <p>@Model.Quantidade</p>
+        </div>
+
+    </div>
+
+</div>

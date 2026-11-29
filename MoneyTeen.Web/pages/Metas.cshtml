@@ -1,0 +1,124 @@
+@page
+@model MoneyTeen.Web.Pages.MetasModel
+
+<link rel="stylesheet" href="~/css/style.css" />
+
+<header>
+    <h1>MoneyTeen</h1>
+    <p>Controle suas finanças de forma simples.</p>
+</header>
+
+<nav>
+    <a href="/">Início</a>
+    <a href="/Transacoes">Transações</a>
+    <a href="/Metas">Metas</a>
+    <a href="/#relatorios">Relatórios</a>
+</nav>
+
+<div class="transacoes-container">
+
+    <h1>Minhas metas</h1>
+    <p class="subtitulo">Planeje suas conquistas financeiras.</p>
+
+    <div class="transacao-card">
+        <h2>Nova meta</h2>
+
+        <form method="post">
+
+            <div class="campo">
+                <label>Descrição</label>
+                <input type="text" asp-for="Descricao" required />
+            </div>
+
+            <div class="campo">
+                <label>Valor desejado</label>
+                <input type="number" asp-for="ValorObjetivo"
+                       step="0.01" min="0.01" required />
+            </div>
+
+            <div class="campo">
+                <label>Valor já guardado</label>
+                <input type="number" asp-for="ValorAtual"
+                       step="0.01" min="0" required />
+            </div>
+
+            <button type="submit" class="botao-cadastrar">
+                Cadastrar meta
+            </button>
+
+        </form>
+    </div>
+
+    <p class="mensagem">@Model.Mensagem</p>
+
+    <div class="transacao-card">
+        <h2>Meus objetivos</h2>
+
+        @for (int i = 0; i < Model.Metas.Count; i++)
+        {
+            var meta = Model.Metas[i];
+
+            <div class="meta-item">
+
+                <h3>@meta.Descricao</h3>
+
+                <p>
+                    R$ @meta.ValorAtual.ToString("N2")
+                    de R$ @meta.ValorObjetivo.ToString("N2")
+                </p>
+
+                <progress value="@meta.ValorAtual"
+                          max="@meta.ValorObjetivo"></progress>
+
+                <p>
+                    @((meta.ValorAtual / meta.ValorObjetivo * 100).ToString("N1"))% concluído
+                </p>
+
+                <form method="post" class="form-meta"
+                      asp-page-handler="Adicionar">
+
+                    <input type="hidden" name="indice" value="@i" />
+
+                    <input type="number" name="valor"
+                           step="0.01" min="0.01"
+                           placeholder="Valor para adicionar" required />
+
+                    <button type="submit" class="botao-cadastrar">
+                        Adicionar
+                    </button>
+
+                </form>
+
+                <form method="post" class="form-meta"
+                      asp-page-handler="Retirar">
+
+                    <input type="hidden" name="indice" value="@i" />
+
+                    <input type="number" name="valor"
+                           step="0.01" min="0.01"
+                           placeholder="Valor para retirar" required />
+
+                    <button type="submit" class="botao-retirar">
+                        Retirar
+                    </button>
+
+                </form>
+
+                <form method="post" asp-page-handler="Excluir">
+                    <input type="hidden" name="indice" value="@i" />
+
+                    <button type="submit" class="botao-excluir">
+                        Excluir meta
+                    </button>
+                </form>
+
+            </div>
+        }
+
+        @if (Model.Metas.Count == 0)
+        {
+            <p class="sem-transacoes">Nenhuma meta cadastrada.</p>
+        }
+    </div>
+
+</div>

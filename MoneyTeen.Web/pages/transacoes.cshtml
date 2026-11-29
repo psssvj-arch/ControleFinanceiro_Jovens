@@ -1,0 +1,87 @@
+@page
+@model MoneyTeen.Web.Pages.TransacoesModel
+<link rel="stylesheet" href="~/css/style.css" />
+
+<header>
+    <h1>MoneyTeen</h1>
+    <p>Controle suas finanças de forma simples.</p>
+</header>
+
+<nav>
+    <a href="/">Início</a>
+    <a href="/Transacoes">Transações</a>
+    <a href="/#metas">Metas</a>
+    <a href="/#relatorios">Relatórios</a>
+</nav>
+
+<div class="transacoes-container">
+
+    <h1>Minhas transações</h1>
+    <p class="subtitulo">Cadastre e acompanhe suas receitas e despesas.</p>
+
+    <div class="transacao-card">
+        <h2>Nova transação</h2>
+
+        <form method="post">
+            <div class="campo">
+                <label>Descrição</label>
+                <input type="text" asp-for="Descricao" placeholder="Ex: Compra de comida" required />
+            </div>
+
+            <div class="campo">
+                <label>Valor</label>
+                <input type="number" asp-for="Valor" step="0.01" min="0.01" placeholder="0,00" required />
+            </div>
+
+            <div class="campo">
+                <label>Tipo</label>
+                <select asp-for="Tipo">
+                    <option value="Receita">Receita</option>
+                    <option value="Despesa">Despesa</option>
+                </select>
+            </div>
+
+            <button type="submit" class="botao-cadastrar">Cadastrar transação</button>
+        </form>
+
+        <p class="mensagem">@Model.Mensagem</p>
+    </div>
+
+    <div class="transacao-card">
+        <h2>Histórico de transações</h2>
+
+        <table class="tabela-transacoes">
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                    <th>Tipo</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (int i = 0; i < Model.Transacoes.Count; i++)
+                {
+                    <tr>
+                        <td>@Model.Transacoes[i].Descricao</td>
+                        <td>R$ @Model.Transacoes[i].Valor.ToString("N2")</td>
+                        <td>@Model.Transacoes[i].Tipo</td>
+                        <td>
+                            <form method="post" asp-page-handler="Excluir">
+                                <input type="hidden" name="indice" value="@i" />
+                                <button type="submit" class="botao-excluir">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Model.Transacoes.Count == 0)
+        {
+            <p class="sem-transacoes">Nenhuma transação cadastrada.</p>
+        }
+    </div>
+
+</div>
