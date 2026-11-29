@@ -1,0 +1,112 @@
+
+@page
+@model MoneyTeen.Web.Pages.IndexModel
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyTeen</title>
+    <link rel="stylesheet" href="~/css/style.css" />
+</head>
+<body>
+
+    <header>
+        <h1>MoneyTeen</h1>
+        <p>Controle suas finanças de forma simples.</p>
+    </header>
+
+    <nav>
+        <a href="/">Início</a>
+        <a href="/Transacoes">Transações</a>
+        <a href="/Metas">Metas</a>
+        <a href="/Relatorios">Relatórios</a>
+    </nav>
+
+    <main>
+
+        <section>
+            <h2>Olá! Bem-vindo ao MoneyTeen.</h2>
+            <p>Acompanhe como está seu dinheiro.</p>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>Saldo atual</h3>
+                    <p>R$ @Model.Saldo.ToString("N2")</p>
+                </div>
+
+                <div class="card">
+                    <h3>Receitas</h3>
+                    <p>R$ @Model.Receitas.ToString("N2")</p>
+                </div>
+
+                <div class="card">
+                    <h3>Despesas</h3>
+                    <p>R$ @Model.Despesas.ToString("N2")</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Últimas transações</h2>
+
+            <table>
+                <tr>
+                    <th>Descrição</th>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                </tr>
+
+                @foreach (var transacao in Model.UltimasTransacoes)
+                {
+                    <tr>
+                        <td>@transacao.Descricao</td>
+                        <td>@transacao.Tipo</td>
+                        <td>R$ @transacao.Valor.ToString("N2")</td>
+                    </tr>
+                }
+            </table>
+
+            @if (Model.UltimasTransacoes.Count == 0)
+            {
+                <p>Nenhuma transação cadastrada.</p>
+            }
+        </section>
+
+        <section>
+            <h2>Metas de economia</h2>
+
+            @foreach (var meta in Model.Metas)
+            {
+                <div class="card">
+                    <h3>@meta.Descricao</h3>
+                    <p>
+                        R$ @meta.ValorAtual.ToString("N2")
+                        de R$ @meta.ValorObjetivo.ToString("N2")
+                    </p>
+                    <progress value="@meta.ValorAtual"
+                              max="@meta.ValorObjetivo"></progress>
+                </div>
+            }
+
+            @if (Model.Metas.Count == 0)
+            {
+                <p>Nenhuma meta cadastrada.</p>
+            }
+        </section>
+
+        <section>
+            <h2>Relatórios</h2>
+            <p>Acompanhe suas receitas e despesas na página de relatórios.</p>
+            <a href="/Relatorios">Ver relatórios</a>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>MoneyTeen - Organize seu dinheiro, construa seu futuro.</p>
+    </footer>
+
+</body>
+</html>

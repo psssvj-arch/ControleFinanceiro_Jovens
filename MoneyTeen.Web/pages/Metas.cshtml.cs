@@ -5,7 +5,7 @@ namespace MoneyTeen.Web.Pages;
 
 public class MetasModel : PageModel
 {
-    private static List<Meta> metas = new();
+    public static List<Meta> metas = new();
 
     [BindProperty]
     public string Descricao { get; set; } = "";
