@@ -1,0 +1,128 @@
+
+@page
+@model MoneyTeen.Web.Pages.UsuariosModel
+
+<link rel="stylesheet" href="~/css/style.css" />
+
+<header>
+    <h1>MoneyTeen</h1>
+    <p>Controle suas finanças de forma simples.</p>
+</header>
+
+<nav>
+    <a href="/">Início</a>
+    <a href="/Usuarios">Usuários</a>
+    <a href="/Transacoes">Transações</a>
+    <a href="/Categorias">Categorias</a>
+    <a href="/Orcamentos">Orçamentos</a>
+    <a href="/Metas">Metas</a>
+    <a href="/Relatorios">Relatórios</a>
+</nav>
+
+<div class="transacoes-container">
+
+    <h1>Meus usuários</h1>
+    <p class="subtitulo">Cadastre e gerencie seus usuários.</p>
+
+    <div class="transacao-card">
+        <h2>Novo usuário</h2>
+
+        <form method="post">
+            <div class="campo">
+                <label>Nome</label>
+                <input type="text" asp-for="Nome"
+                       placeholder="Digite seu nome" required />
+            </div>
+
+            <div class="campo">
+                <label>E-mail</label>
+                <input type="email" asp-for="Email"
+                       placeholder="Digite seu e-mail" required />
+            </div>
+
+            <button type="submit" class="botao-cadastrar">
+                Cadastrar usuário
+            </button>
+        </form>
+
+        @if (!string.IsNullOrEmpty(Model.Mensagem))
+        {
+            <p class="mensagem">@Model.Mensagem</p>
+        }
+    </div>
+
+    <div class="transacao-card">
+        <h2>Usuário ativo</h2>
+
+        @if (Model.UsuarioAtivo != null)
+        {
+            <p><strong>Nome:</strong> @Model.UsuarioAtivo.Nome</p>
+            <p><strong>E-mail:</strong> @Model.UsuarioAtivo.Email</p>
+        }
+        else
+        {
+            <p class="sem-transacoes">Nenhum usuário selecionado.</p>
+        }
+    </div>
+
+    <div class="transacao-card">
+        <h2>Usuários cadastrados</h2>
+
+        @if (Model.Usuarios.Count > 0)
+        {
+            <table class="tabela-transacoes">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (int i = 0; i < Model.Usuarios.Count; i++)
+                    {
+                        <tr>
+                            <td>@Model.Usuarios[i].Nome</td>
+                            <td>@Model.Usuarios[i].Email</td>
+                            <td>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+
+                                    <form method="post"
+                                          asp-page-handler="Selecionar">
+                                        <input type="hidden" name="id"
+                                               value="@Model.Usuarios[i].Id" />
+
+                                        <button type="submit"
+                                                class="botao-cadastrar">
+                                            Selecionar
+                                        </button>
+                                    </form>
+
+                                    <form method="post"
+                                          asp-page-handler="Excluir">
+                                        <input type="hidden" name="indice"
+                                               value="@i" />
+
+                                        <button type="submit"
+                                                class="botao-excluir">
+                                            Excluir
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="sem-transacoes">
+                Nenhum usuário cadastrado.
+            </p>
+        }
+    </div>
+
+</div>

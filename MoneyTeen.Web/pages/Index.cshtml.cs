@@ -12,9 +12,25 @@ public class IndexModel : PageModel
     public List<Transacao> UltimasTransacoes { get; set; } = new();
     public List<Meta> Metas { get; set; } = new();
 
+    public string NomeUsuario { get; set; } = "";
+    public string EmailUsuario { get; set; } = "";
+
     public void OnGet()
     {
-        var transacoes = TransacoesModel.transacoes;
+        int usuarioId = UsuariosModel.UsuarioAtivoId;
+
+        var usuario = UsuariosModel.usuarios
+            .FirstOrDefault(u => u.Id == usuarioId);
+
+        if (usuario != null)
+        {
+            NomeUsuario = usuario.Nome;
+            EmailUsuario = usuario.Email;
+        }
+
+        var transacoes = TransacoesModel.transacoes
+            .Where(t => t.UsuarioId == usuarioId)
+            .ToList();
 
         Receitas = transacoes
             .Where(t => t.Tipo == "Receita")
@@ -31,6 +47,8 @@ public class IndexModel : PageModel
             .Reverse()
             .ToList();
 
-        Metas = MetasModel.metas;
+        Metas = MetasModel.metas
+            .Where(m => m.UsuarioId == usuarioId)
+            .ToList();
     }
 }

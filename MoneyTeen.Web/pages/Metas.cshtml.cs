@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -22,18 +23,27 @@ public class MetasModel : PageModel
 
     public void OnGet()
     {
-        Metas = metas;
+        CarregarMetas();
     }
 
     public void OnPost()
     {
+        int usuarioId = UsuariosModel.UsuarioAtivoId;
+
+        if (usuarioId == 0)
+        {
+            Mensagem = "Selecione um usuário antes de cadastrar.";
+            CarregarMetas();
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(Descricao) ||
             ValorObjetivo <= 0 ||
             ValorAtual < 0 ||
             ValorAtual > ValorObjetivo)
         {
             Mensagem = "Confira os dados informados.";
-            Metas = metas;
+            CarregarMetas();
             return;
         }
 
@@ -41,32 +51,41 @@ public class MetasModel : PageModel
         {
             Descricao = Descricao,
             ValorObjetivo = ValorObjetivo,
-            ValorAtual = ValorAtual
+            ValorAtual = ValorAtual,
+            UsuarioId = usuarioId
         };
 
         metas.Add(novaMeta);
 
         Mensagem = "Meta cadastrada com sucesso!";
-        Metas = metas;
+        CarregarMetas();
     }
 
     public void OnPostAdicionar(int indice, decimal valor)
     {
-        if (indice >= 0 && indice < metas.Count && valor > 0)
+        var metasUsuario = ObterMetasUsuario();
+
+        if (indice >= 0 && indice < metasUsuario.Count && valor > 0)
         {
-            metas[indice].ValorAtual += valor;
+            metasUsuario[indice].ValorAtual += valor;
             Mensagem = "Valor adicionado com sucesso!";
         }
+        else
+        {
+            Mensagem = "Confira o valor informado.";
+        }
 
-        Metas = metas;
+        CarregarMetas();
     }
 
     public void OnPostRetirar(int indice, decimal valor)
     {
-        if (indice >= 0 && indice < metas.Count &&
-            valor > 0 && valor <= metas[indice].ValorAtual)
+        var metasUsuario = ObterMetasUsuario();
+
+        if (indice >= 0 && indice < metasUsuario.Count &&
+            valor > 0 && valor <= metasUsuario[indice].ValorAtual)
         {
-            metas[indice].ValorAtual -= valor;
+            metasUsuario[indice].ValorAtual -= valor;
             Mensagem = "Valor retirado com sucesso!";
         }
         else
@@ -74,18 +93,34 @@ public class MetasModel : PageModel
             Mensagem = "Confira o valor informado.";
         }
 
-        Metas = metas;
+        CarregarMetas();
     }
 
     public void OnPostExcluir(int indice)
     {
-        if (indice >= 0 && indice < metas.Count)
+        var metasUsuario = ObterMetasUsuario();
+
+        if (indice >= 0 && indice < metasUsuario.Count)
         {
-            metas.RemoveAt(indice);
+            metas.Remove(metasUsuario[indice]);
             Mensagem = "Meta excluída com sucesso!";
         }
 
-        Metas = metas;
+        CarregarMetas();
+    }
+
+    private List<Meta> ObterMetasUsuario()
+    {
+        int usuarioId = UsuariosModel.UsuarioAtivoId;
+
+        return metas
+            .Where(m => m.UsuarioId == usuarioId)
+            .ToList();
+    }
+
+    private void CarregarMetas()
+    {
+        Metas = ObterMetasUsuario();
     }
 }
 
@@ -94,4 +129,5 @@ public class Meta
     public string Descricao { get; set; } = "";
     public decimal ValorObjetivo { get; set; }
     public decimal ValorAtual { get; set; }
+    public int UsuarioId { get; set; }
 }

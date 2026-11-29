@@ -17,18 +17,39 @@
         <p>Controle suas finanças de forma simples.</p>
     </header>
 
-    <nav>
-        <a href="/">Início</a>
-        <a href="/Transacoes">Transações</a>
-        <a href="/Metas">Metas</a>
-        <a href="/Relatorios">Relatórios</a>
-    </nav>
+
+<nav>
+    <a href="/">Início</a>
+    <a href="/Usuarios">Usuários</a>
+    <a href="/Transacoes">Transações</a>
+    <a href="/Categorias">Categorias</a>
+    <a href="/Orcamentos">Orçamentos</a>
+    <a href="/Metas">Metas</a>
+    <a href="/Relatorios">Relatórios</a>
+</nav>
+
 
     <main>
 
         <section>
             <h2>Olá! Bem-vindo ao MoneyTeen.</h2>
             <p>Acompanhe como está seu dinheiro.</p>
+
+            <div class="card">
+                <h3>Usuário ativo</h3>
+
+                @if (!string.IsNullOrEmpty(Model.NomeUsuario))
+                {
+                    <p><strong>Nome:</strong> @Model.NomeUsuario</p>
+                    <p><strong>E-mail:</strong> @Model.EmailUsuario</p>
+                }
+                else
+                {
+                    <p>Nenhum usuário selecionado.</p>
+                }
+
+                <a href="/Usuarios">Gerenciar usuários</a>
+            </div>
 
             <div class="cards">
                 <div class="card">
@@ -72,6 +93,8 @@
             {
                 <p>Nenhuma transação cadastrada.</p>
             }
+
+            <a href="/Transacoes">Ver transações</a>
         </section>
 
         <section>
@@ -94,6 +117,20 @@
             {
                 <p>Nenhuma meta cadastrada.</p>
             }
+
+            <a href="/Metas">Ver metas</a>
+        </section>
+
+        <section>
+            <h2>Categorias</h2>
+            <p>Organize suas receitas e despesas por categoria.</p>
+            <a href="/Categorias">Gerenciar categorias</a>
+        </section>
+
+        <section>
+            <h2>Orçamentos</h2>
+            <p>Defina limites de gastos para suas categorias.</p>
+            <a href="/Orcamentos">Gerenciar orçamentos</a>
         </section>
 
         <section>

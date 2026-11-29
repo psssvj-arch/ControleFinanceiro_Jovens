@@ -1,3 +1,4 @@
+
 @page
 @model MoneyTeen.Web.Pages.TransacoesModel
 <link rel="stylesheet" href="~/css/style.css" />
@@ -9,9 +10,12 @@
 
 <nav>
     <a href="/">Início</a>
+    <a href="/Usuarios">Usuários</a>
     <a href="/Transacoes">Transações</a>
-    <a href="/#metas">Metas</a>
-    <a href="/#relatorios">Relatórios</a>
+    <a href="/Categorias">Categorias</a>
+    <a href="/Orcamentos">Orçamentos</a>
+    <a href="/Metas">Metas</a>
+    <a href="/Relatorios">Relatórios</a>
 </nav>
 
 <div class="transacoes-container">
@@ -22,27 +26,55 @@
     <div class="transacao-card">
         <h2>Nova transação</h2>
 
-        <form method="post">
-            <div class="campo">
-                <label>Descrição</label>
-                <input type="text" asp-for="Descricao" placeholder="Ex: Compra de comida" required />
-            </div>
+        @if (Model.Categorias.Count == 0)
+        {
+            <p class="mensagem">
+                Cadastre uma categoria antes de criar uma transação.
+            </p>
+            <a href="/Categorias">Ir para Categorias</a>
+        }
+        else
+        {
+            <form method="post">
+                <div class="campo">
+                    <label>Descrição</label>
+                    <input type="text" asp-for="Descricao"
+                           placeholder="Ex: Compra de comida" required />
+                </div>
 
-            <div class="campo">
-                <label>Valor</label>
-                <input type="number" asp-for="Valor" step="0.01" min="0.01" placeholder="0,00" required />
-            </div>
+                <div class="campo">
+                    <label>Valor</label>
+                    <input type="number" asp-for="Valor"
+                           step="0.01" min="0.01"
+                           placeholder="0,00" required />
+                </div>
 
-            <div class="campo">
-                <label>Tipo</label>
-                <select asp-for="Tipo">
-                    <option value="Receita">Receita</option>
-                    <option value="Despesa">Despesa</option>
-                </select>
-            </div>
+                <div class="campo">
+                    <label>Tipo</label>
+                    <select asp-for="Tipo">
+                        <option value="Receita">Receita</option>
+                        <option value="Despesa">Despesa</option>
+                    </select>
+                </div>
 
-            <button type="submit" class="botao-cadastrar">Cadastrar transação</button>
-        </form>
+                <div class="campo">
+                    <label>Categoria</label>
+                    <select asp-for="CategoriaId" required>
+                        <option value="">Selecione uma categoria</option>
+                        @foreach (var categoria in Model.Categorias)
+                        {
+                            <option value="@categoria.Id">
+                                @categoria.Nome
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <button type="submit" class="botao-cadastrar">
+                    Cadastrar transação
+                </button>
+            </form>
+        }
 
         <p class="mensagem">@Model.Mensagem</p>
     </div>
@@ -54,6 +86,7 @@
             <thead>
                 <tr>
                     <th>Descrição</th>
+                    <th>Categoria</th>
                     <th>Valor</th>
                     <th>Tipo</th>
                     <th>Ação</th>
@@ -63,14 +96,23 @@
             <tbody>
                 @for (int i = 0; i < Model.Transacoes.Count; i++)
                 {
+                    var transacao = Model.Transacoes[i];
+
+                    var categoria = Model.Categorias.FirstOrDefault(
+                        c => c.Id == transacao.CategoriaId
+                    );
+
                     <tr>
-                        <td>@Model.Transacoes[i].Descricao</td>
-                        <td>R$ @Model.Transacoes[i].Valor.ToString("N2")</td>
-                        <td>@Model.Transacoes[i].Tipo</td>
+                        <td>@transacao.Descricao</td>
+                        <td>@(categoria?.Nome ?? "Sem categoria")</td>
+                        <td>R$ @transacao.Valor.ToString("N2")</td>
+                        <td>@transacao.Tipo</td>
                         <td>
                             <form method="post" asp-page-handler="Excluir">
                                 <input type="hidden" name="indice" value="@i" />
-                                <button type="submit" class="botao-excluir">Excluir</button>
+                                <button type="submit" class="botao-excluir">
+                                    Excluir
+                                </button>
                             </form>
                         </td>
                     </tr>
@@ -80,7 +122,9 @@
 
         @if (Model.Transacoes.Count == 0)
         {
-            <p class="sem-transacoes">Nenhuma transação cadastrada.</p>
+            <p class="sem-transacoes">
+                Nenhuma transação cadastrada.
+            </p>
         }
     </div>
 

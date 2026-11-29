@@ -1,0 +1,168 @@
+
+@page
+@model MoneyTeen.Web.Pages.OrcamentosModel
+<link rel="stylesheet" href="~/css/style.css" />
+
+<style>
+    .orcamento-form {
+        background-color: #17243B;
+        padding: 25px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .orcamento-form label {
+        display: block;
+        color: #F8FAFC;
+        margin-bottom: 8px;
+    }
+
+    .orcamento-form input,
+    .orcamento-form select {
+        display: block;
+        width: 100%;
+        background-color: #0B1120 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 15px;
+    }
+
+    .orcamento-form select option {
+        background-color: #17243B;
+        color: #FFFFFF;
+    }
+
+    .orcamento-form button {
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .orcamento-form button:hover {
+        background-color: #1D4ED8 !important;
+    }
+
+    .orcamento-card {
+        background-color: #17243B;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+
+    .orcamento-card h3 {
+        color: #F8FAFC;
+        margin-bottom: 12px;
+    }
+
+    .orcamento-card p {
+        color: #94A3B8;
+    }
+
+    .orcamento-excluir {
+        background-color: #DC2626 !important;
+        color: #FFFFFF !important;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 12px;
+    }
+</style>
+
+<header>
+    <h1>MoneyTeen</h1>
+    <p>Planeje seus gastos.</p>
+</header>
+
+<nav>
+    <a href="/">Início</a>
+    <a href="/Usuarios">Usuários</a>
+    <a href="/Transacoes">Transações</a>
+    <a href="/Categorias">Categorias</a>
+    <a href="/Orcamentos">Orçamentos</a>
+    <a href="/Metas">Metas</a>
+    <a href="/Relatorios">Relatórios</a>
+</nav>
+
+<main>
+    <section>
+        <h2>Cadastrar orçamento</h2>
+
+        @if (Model.Categorias.Count == 0)
+        {
+            <p>Cadastre uma categoria antes de criar um orçamento.</p>
+            <a href="/Categorias">Ir para Categorias</a>
+        }
+        else
+        {
+            <form method="post" class="orcamento-form">
+                <label>Valor limite</label>
+                <input asp-for="ValorLimite" type="number"
+                       step="0.01" min="0.01" required />
+
+                <label>Mês</label>
+                <input asp-for="Mes" type="number"
+                       min="1" max="12" required />
+
+                <label>Ano</label>
+                <input asp-for="Ano" type="number"
+                       min="2000" max="2100" required />
+
+                <label>Categoria</label>
+                <select asp-for="CategoriaId" required>
+                    <option value="">Selecione uma categoria</option>
+                    @foreach (var categoria in Model.Categorias)
+                    {
+                        <option value="@categoria.Id">
+                            @categoria.Nome
+                        </option>
+                    }
+                </select>
+
+                <button type="submit">Cadastrar orçamento</button>
+            </form>
+        }
+
+        <p>@Model.Mensagem</p>
+    </section>
+
+    <section>
+        <h2>Meus orçamentos</h2>
+
+        @if (Model.Orcamentos.Count == 0)
+        {
+            <p>Nenhum orçamento cadastrado.</p>
+        }
+        else
+        {
+            @foreach (var orcamento in Model.Orcamentos)
+            {
+                var categoria = Model.Categorias.FirstOrDefault(
+                    c => c.Id == orcamento.CategoriaId
+                );
+
+                <div class="orcamento-card">
+                    <h3>@(categoria?.Nome ?? "Categoria não encontrada")</h3>
+
+                    <p>Limite: R$ @orcamento.ValorLimite.ToString("N2")</p>
+                    <p>Período: @orcamento.Mes/@orcamento.Ano</p>
+
+                    <form method="post" asp-page-handler="Excluir">
+                        <input type="hidden" name="indice"
+                               value="@Model.Orcamentos.IndexOf(orcamento)" />
+
+                        <button type="submit" class="orcamento-excluir">
+                            Excluir
+                        </button>
+                    </form>
+                </div>
+            }
+        }
+    </section>
+</main>

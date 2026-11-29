@@ -1,0 +1,154 @@
+
+@page
+@model MoneyTeen.Web.Pages.CategoriasModel
+
+<link rel="stylesheet" href="~/css/style.css" />
+
+<style>
+    .categoria-form {
+        background-color: #17243B;
+        padding: 25px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .categoria-form label {
+        display: block;
+        color: #F8FAFC;
+        margin-bottom: 10px;
+    }
+
+    .categoria-form input {
+        display: block;
+        width: 100%;
+        background-color: #0B1120 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 15px;
+        font-size: 15px;
+    }
+
+    .categoria-form input::placeholder {
+        color: #94A3B8 !important;
+        opacity: 1;
+    }
+
+    .categoria-form button {
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .categoria-form button:hover {
+        background-color: #1D4ED8 !important;
+    }
+
+    .categoria-item {
+        background-color: #17243B;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+
+    .categoria-item h3 {
+        color: #F8FAFC;
+        margin-bottom: 15px;
+    }
+
+    .categoria-item button {
+        background-color: #DC2626;
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .mensagem-categoria {
+        color: #60A5FA;
+        margin-top: 15px;
+    }
+</style>
+
+<header>
+    <h1>MoneyTeen</h1>
+    <p>Organize suas categorias.</p>
+</header>
+
+<nav>
+    <a href="/">Início</a>
+    <a href="/Usuarios">Usuários</a>
+    <a href="/Transacoes">Transações</a>
+    <a href="/Categorias">Categorias</a>
+    <a href="/Orcamentos">Orçamentos</a>
+    <a href="/Metas">Metas</a>
+    <a href="/Relatorios">Relatórios</a>
+</nav>
+
+<main>
+
+    <section>
+        <h2>Cadastrar categoria</h2>
+
+        <form method="post" class="categoria-form">
+
+            <label for="Nome">Nome da categoria</label>
+
+            <input asp-for="Nome"
+                   id="Nome"
+                   placeholder="Ex: Alimentação"
+                   required />
+
+            <button type="submit">
+                Cadastrar
+            </button>
+
+        </form>
+
+        @if (!string.IsNullOrEmpty(Model.Mensagem))
+        {
+            <p class="mensagem-categoria">
+                @Model.Mensagem
+            </p>
+        }
+    </section>
+
+    <section>
+        <h2>Minhas categorias</h2>
+
+        @if (Model.Categorias.Count == 0)
+        {
+            <p>Nenhuma categoria cadastrada.</p>
+        }
+        else
+        {
+            @foreach (var categoria in Model.Categorias)
+            {
+                <div class="categoria-item">
+
+                    <h3>@categoria.Nome</h3>
+
+                    <form method="post" asp-page-handler="Excluir">
+
+                        <input type="hidden"
+                               name="indice"
+                               value="@Model.Categorias.IndexOf(categoria)" />
+
+                        <button type="submit">
+                            Excluir
+                        </button>
+
+                    </form>
+
+                </div>
+            }
+        }
+    </section>
+
+</main>

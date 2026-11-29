@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace MoneyTeen.Web.Pages;
@@ -12,7 +13,11 @@ public class RelatoriosModel : PageModel
 
     public void OnGet()
     {
-        var transacoes = TransacoesModel.transacoes;
+        int usuarioId = UsuariosModel.UsuarioAtivoId;
+
+        var transacoes = TransacoesModel.transacoes
+            .Where(t => t.UsuarioId == usuarioId)
+            .ToList();
 
         Receitas = transacoes
             .Where(t => t.Tipo == "Receita")
